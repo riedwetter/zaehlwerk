@@ -1,0 +1,17 @@
+[Unit]
+Description=zaehlwerk
+After=network.target
+
+[Service]
+User=zaehlwerk
+Environment=DATEN=/var/lib/zaehlwerk PORT=80
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+StateDirectory=zaehlwerk
+WorkingDirectory=/opt/zaehlwerk
+ExecStart=/usr/bin/python3 -B start.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

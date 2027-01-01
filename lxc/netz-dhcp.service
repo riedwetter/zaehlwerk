@@ -1,0 +1,12 @@
+[Unit]
+Description=DHCP fuer alle Netzwerkkarten
+After=networking.service
+
+[Service]
+ExecStart=/usr/local/sbin/netz-dhcp
+Restart=always
+RestartSec=5
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target

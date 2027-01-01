@@ -1,0 +1,3 @@
+#!/bin/sh
+# Setzt die Anmeldung auf admin/admin zurück. Die Zählerstände bleiben unverändert.
+exec runuser -u zaehlwerk -- env DATEN=/var/lib/zaehlwerk /usr/bin/python3 -B /opt/zaehlwerk/start.py passwort-zuruecksetzen

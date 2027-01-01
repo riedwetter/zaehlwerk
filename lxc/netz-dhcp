@@ -1,0 +1,17 @@
+#!/bin/sh
+# Sorgt dafuer, dass jede Netzwerkkarte per DHCP eine Adresse bekommt, egal wie
+# sie in Proxmox heisst und auch wenn der Router beim Start noch nicht bereit ist.
+# Karten mit Adresse oder mit laufendem dhclient werden nicht angefasst.
+while :; do
+  for p in /sys/class/net/*; do
+    i=${p##*/}
+    [ -e "$p/device" ] || [ -e "$p/iflink" ] || continue
+    [ "$(cat "$p/type")" = 1 ] || continue
+    [ -n "$(ip -4 -o addr show dev "$i" scope global)" ] && continue
+    pgrep -f "dhclient .* $i\$" >/dev/null && continue
+    echo "$i hat keine Adresse, frage per DHCP an"
+    ip link set dev "$i" up
+    dhclient -4 -nw -pf "/run/dhclient.$i.pid" -lf "/var/lib/dhcp/dhclient.$i.leases" "$i"
+  done
+  sleep 15
+done

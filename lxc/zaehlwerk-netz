@@ -1,0 +1,9 @@
+#!/bin/sh
+# Zeigt alles, was man bei Netzwerkproblemen wissen muss.
+echo "== Version"; DATEN=/var/lib/zaehlwerk python3 -B /opt/zaehlwerk/start.py version
+echo "== Netzwerkkarten"; ip -br link; ip -br addr
+echo "== Gateway"; ip route
+echo "== DNS"; grep -v '^#' /etc/resolv.conf
+echo "== /etc/network"; ls -A /etc/network; cat /etc/network/interfaces
+echo "== Dienste"; systemctl is-active networking netz-dhcp zaehlwerk systemd-networkd | paste -sd' '
+echo "== DHCP-Meldungen"; journalctl -b --no-pager -o short -u networking -u netz-dhcp 2>/dev/null | grep -E 'DHCP|bound|No working|rror|ailed|enied|not permitted|keine Adresse|annot' | tail -15
