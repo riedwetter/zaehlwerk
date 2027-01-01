@@ -18,6 +18,16 @@ Die Oberfläche gibt es bisher nur auf Deutsch.
 
 ## Installation
 
+Führ diesen Befehl in der Shell deines Proxmox-Servers aus (**Datacenter → dein Server → Shell**):
+
+```sh
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/riedwetter/zaehlwerk/main/lxc/installieren.sh)"
+```
+
+Das [Skript](lxc/installieren.sh) lädt die neueste Vorlage, prüft sie, legt den Container mit DHCP an und zeigt am Ende die Adresse. Melde dich dort mit `admin` / `admin` an, du legst sofort ein eigenes Passwort fest.
+
+**Von Hand** geht es auch:
+
 1. Lade die Datei `zaehlwerk-debian-13_…_amd64.tar.zst` aus den Releases herunter.
 2. Lade sie in Proxmox unter **CT Templates → Upload** hoch und leg damit einen Container an. **Unprivileged container** und **Nesting** bleiben angehakt, 4 GB Platte, 1 Kern und 512 MB RAM reichen.
 3. Öffne die Adresse, die in der Konsole des Containers steht, und melde dich mit `admin` / `admin` an. Du legst sofort ein eigenes Passwort fest.
@@ -34,7 +44,7 @@ Das Programm besteht aus Python ohne weitere Pakete und JavaScript ohne Framewor
 
 ```sh
 DATEN=/tmp/zaehlwerk PORT=8080 python3 app/start.py   # starten
-python3 tests/alle.py                                 # alle Tests, rund eine Minute
+python3 tests/alle.py                                 # alle Tests, unter einer Minute
 mkdir -p dist && python3 update_packen.py app dist    # Update-Datei bauen
 lxc/bauen.sh                                          # LXC-Vorlage bauen, braucht Docker und zstd
 ```

@@ -9,7 +9,21 @@ zaehlwerk wertet Strom, Gas, Wasser, Heizung und Solar aus. Du trägst nur die Z
 - **Platz im Server:** 4 GB Festplatte, 1 Prozessorkern und 512 MB Arbeitsspeicher.
 - **Einen Router, der Adressen per DHCP vergibt.** Das ist bei Heimroutern der Normalfall.
 
-## Installation in Proxmox
+## Schnelle Installation per Befehl
+
+1. Öffne in Proxmox die **Shell** deines Servers. Du brauchst dafür den Benutzer `root`.
+2. Füg diesen Befehl ein und drück Enter:
+
+```sh
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/riedwetter/zaehlwerk/main/lxc/installieren.sh)"
+```
+
+3. Beantworte die Fragen nach Nummer, Name, Speicher und Bridge. Enter übernimmt jeweils den Vorschlag.
+4. Vergib ein root-Passwort für die Konsole des Containers.
+
+Das Skript lädt die neueste Vorlage von GitHub, prüft sie, legt den Container mit DHCP an und startet ihn. Am Ende zeigt es die Adresse. Weiter geht es dann bei „Erste Anmeldung und Einrichtung“.
+
+## Installation von Hand in Proxmox
 
 ### Vorlage hochladen
 
