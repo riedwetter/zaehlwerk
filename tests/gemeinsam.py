@@ -9,6 +9,7 @@ WURZEL = Path(__file__).resolve().parent.parent
 APP = str(WURZEL / 'app')
 ORDNER = tempfile.mkdtemp(prefix='zaehlwerk-')
 UPDATES = os.environ.get('UPDATES', '')
+os.environ.setdefault('UPDATE_LISTE', 'http://127.0.0.1:9/')  # Tests fragen nie das echte GitHub
 
 
 def alte_daten():

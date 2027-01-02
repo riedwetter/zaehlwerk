@@ -1,11 +1,11 @@
 # zaehlwerk: Installation und Dokumentation
 
-zaehlwerk wertet Strom, Gas, Wasser, Heizung und Solar aus. Du trägst nur die Zählerstände vom Monatsletzten ein, den Verbrauch und die Vergleiche rechnet das Programm. Es läuft als eigener LXC-Container in Proxmox und wird im Browser bedient. Diese Anleitung gilt für Version 2.9.4.
+zaehlwerk wertet Strom, Gas, Wasser, Heizung und Solar aus. Du trägst nur die Zählerstände vom Monatsletzten ein, den Verbrauch und die Vergleiche rechnet das Programm. Es läuft als eigener LXC-Container in Proxmox und wird im Browser bedient. Diese Anleitung gilt für Version 2.9.5.
 
 ## Was du brauchst
 
 - **Proxmox VE 9**, oder Proxmox VE 8 mit dem Paket `pve-container` ab Version 5.3.1. Ältere Stände starten Debian 13 nicht.
-- **Die Vorlage** `zaehlwerk-debian-13_2.9.4_amd64.tar.zst` (74 MB) aus den Releases dieses Projekts
+- **Die Vorlage** `zaehlwerk-debian-13_2.9.5_amd64.tar.zst` (74 MB) aus den Releases dieses Projekts
 - **Platz im Server:** 4 GB Festplatte, 1 Prozessorkern und 512 MB Arbeitsspeicher.
 - **Einen Router, der Adressen per DHCP vergibt.** Das ist bei Heimroutern der Normalfall.
 
@@ -137,11 +137,15 @@ Die Warnung verschwindet, wenn du das Zertifikat auf derselben Seite herunterlä
 
 ## Updates
 
-Updates kommen als Datei, zum Beispiel `zaehlwerk-update-2.8.0.zip`. Du brauchst dafür keinen neuen Container.
+zaehlwerk sucht einmal am Tag auf GitHub nach einer neuen Version. Gibt es eine, erscheint ein Punkt am Menü-Symbol. Du brauchst für Updates keinen neuen Container.
 
-1. Öffne **Einstellungen → Version** und klick auf **Update-Datei auswählen**.
-2. Wähle die ZIP-Datei, ohne sie zu entpacken. Lies die angezeigten Neuerungen und klick auf **Update einspielen**.
+1. Öffne **Einstellungen → Version**. Mit **Nach Updates suchen** fragst du sofort nach.
+2. Lies die angezeigten Neuerungen und klick auf **Update einspielen**.
 3. Lass die Seite offen. Nach ein paar Sekunden lädt sie mit der neuen Version neu.
+
+Ohne dein Zutun wird nichts eingespielt. Mit dem Schalter „Täglich nach Updates suchen“ schaltest du die Suche ab.
+
+**Ohne Internet** oder vor Version 2.9.5 nimmst du die Update-Datei, zum Beispiel `zaehlwerk-update-2.9.5.zip`. Klick auf **Update-Datei auswählen** und wähle die ZIP-Datei, ohne sie zu entpacken.
 
 Deine Daten werden vorher gesichert. Startet die neue Version nicht, läuft automatisch die alte weiter. Spiel nur Dateien ein, deren Herkunft du kennst, denn das Programm prüft nur, ob sie vollständig sind.
 
@@ -202,7 +206,7 @@ zaehlwerk ist für das Heimnetz gedacht. Mach den Container nicht direkt aus dem
 | Ports | 80 für HTTP, 443 für HTTPS, wenn eingeschaltet |
 | Dienst | `zaehlwerk`, läuft unter einem eigenen Benutzer ohne root-Rechte |
 | Daten | `/var/lib/zaehlwerk/haeuser.json` |
-| Internet | Nur für Debian-Updates und den Knopf „Liste aktualisieren“ |
+| Internet | Für Debian-Updates, die Suche nach neuen Versionen auf GitHub und den Knopf „Liste aktualisieren“ |
 
 ## Lizenzen
 

@@ -1,5 +1,14 @@
 [
  {
+  "version": "2.9.5",
+  "datum": "2027-01-02T10:22",
+  "punkte": [
+   "Sucht einmal am Tag auf GitHub nach einer neuen Version, abschaltbar unter Einstellungen → Version",
+   "Gefundene Updates mit einem Knopf einspielen, die Neuerungen stehen direkt darüber",
+   "Ein Punkt am Menü-Symbol zeigt ein verfügbares Update an"
+  ]
+ },
+ {
   "version": "2.9.4",
   "datum": "2027-01-01T16:53",
   "punkte": [

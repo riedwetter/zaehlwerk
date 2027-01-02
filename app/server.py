@@ -7,6 +7,7 @@ backup.json   Schalter für die automatischen Backups
 backups/      automatische Backups, die neuesten fünf
 freigabe.json Zugang zur SMB-Freigabe für Kopien der Backups, Passwort verschlüsselt
 schluessel    Schlüssel dafür, gilt nur zusammen mit /etc/machine-id
+updates.json  Schalter und Ergebnis der Suche nach neuen Versionen
 konto.json    Passwort (nur als Prüfwert) und offene Anmeldungen
 
 Ein Haus: {"id", "name", "zaehler": [...], "jahre": {"2026": {"year": 2026, "m01": {...}}}}
@@ -16,6 +17,7 @@ Ein Zähler hat die Art "stand" (fortlaufend), "monat" (Summe des Monats) oder
 """
 import hashlib
 import hmac
+import http.client
 import io
 import json
 import os
@@ -37,6 +39,7 @@ from pathlib import Path
 
 import demo
 import freigabe
+import updatesuche
 
 HIER = Path(__file__).parent
 ORDNER = Path(os.environ.get("DATEN", "/data"))
@@ -54,6 +57,8 @@ SICHERUNGEN = ORDNER / "sicherungen"
 BACKUPS = ORDNER / "backups"
 BACKUP_SCHALTER = ORDNER / "backup.json"
 BACKUPS_BEHALTEN = 5
+UPDATE_SUCHE = ORDNER / "updates.json"
+UPDATE_ABSTAND = float(os.environ.get("UPDATE_ABSTAND", 86400))  # Sekunden zwischen zwei automatischen Suchen
 BACKUP_PRUEFUNG = float(os.environ.get("BACKUP_PRUEFUNG", 600))  # Sekunden
 AENDERUNGEN = json.loads((HIER / "aenderungen.json").read_text("utf-8"))
 VERSION = AENDERUNGEN[0]["version"]
@@ -990,8 +995,7 @@ def update_pruefen(roh):
     return version, dateien
 
 
-def nummer(version):
-    return tuple(int(t) for t in version.split("."))
+nummer = updatesuche.nummer
 
 
 def update_zulassen(roh):
@@ -1046,6 +1050,97 @@ def update_einspielen(roh):
         raise
     threading.Timer(1, neu_starten).start()
     return {"version": version}
+
+
+# ---- Neue Versionen auf GitHub ----
+such_sperre = threading.Lock()
+geladen = {}  # zuletzt geladene Update-Datei: {"version", "roh"}
+
+
+def suche_lesen():
+    try:
+        z = lesen(UPDATE_SUCHE)
+        return z if isinstance(z, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def suche_info():
+    """"neu" ist die gefundene Version, solange sie neuer als die laufende ist."""
+    z = suche_lesen()
+    v = z.get("version")
+    return {"an": z.get("an") is not False, "zeit": z.get("zeit"), "neu": v if v and nummer(v) > nummer(VERSION) else None}
+
+
+def suche_merken(**mehr):
+    with sperre:
+        schreiben({**suche_lesen(), **mehr}, UPDATE_SUCHE)
+
+
+def suche_schalten(d):
+    if not isinstance(d, dict) or type(d.get("an")) is not bool:
+        raise ValueError("Ungültige Eingabe")
+    suche_merken(an=d["an"])
+    return suche_info()
+
+
+def suchen():
+    """Fragt GitHub. Bei einer Störung bleibt das letzte Ergebnis."""
+    if not os.environ.get("UPDATE_MOEGLICH"):
+        raise Abgelehnt(400, "Updates gibt es nur im LXC-Container.")
+    with such_sperre:
+        try:
+            fund = updatesuche.neueste()
+        except (OSError, http.client.HTTPException):
+            raise Abgelehnt(502, "GitHub ist nicht erreichbar. Besteht eine Internetverbindung?") from None
+        except (ValueError, LookupError, TypeError, AttributeError):
+            raise Abgelehnt(502, "Die Antwort von GitHub ist nicht lesbar. Bitte später noch einmal versuchen.") from None
+        suche_merken(zeit=int(time.time()), **(fund or {"version": None, "adresse": None, "summe": None}))
+    return suche_info()
+
+
+def suche_laden():
+    """Lädt die gefundene Version und zeigt, was neu ist. Eingespielt wird noch nichts."""
+    with such_sperre:
+        z, v = suche_lesen(), suche_info()["neu"]
+        if not v:
+            raise Abgelehnt(404, "Es gibt keine neuere Version.")
+        if geladen.get("summe") != z["summe"]:
+            try:
+                roh = updatesuche.holen(z)
+            except (OSError, http.client.HTTPException):
+                raise Abgelehnt(502, "Das Update konnte nicht geladen werden. Bitte später noch einmal versuchen.") from None
+            except ValueError:
+                raise Abgelehnt(502, "Das Update ist unvollständig oder verändert und wird nicht eingespielt. Bitte noch einmal suchen.") from None
+            geladen.update(roh=roh, summe=z["summe"], version=v)
+        info = update_ansehen(geladen["roh"])
+        if info["version"] != v:
+            raise Abgelehnt(502, "Das Update passt nicht zur angekündigten Version.")
+        return info
+
+
+def suche_einspielen(d):
+    """Spielt genau die Version ein, deren Neuerungen vorher angezeigt wurden."""
+    with such_sperre:
+        if not geladen or not isinstance(d, dict) or d.get("version") != geladen["version"]:
+            raise Abgelehnt(409, "Bitte zuerst noch einmal nach Updates suchen.")
+        return update_einspielen(geladen["roh"])
+
+
+def suche_automatisch():
+    """Läuft im Hintergrund und sucht einmal am Tag. Ohne Internet still, der nächste Versuch kommt später."""
+    while True:
+        time.sleep(min(60, UPDATE_ABSTAND))
+        try:
+            z = suche_lesen()
+            if z.get("an") is not False and not 0 <= time.time() - (z.get("zeit") or 0) < UPDATE_ABSTAND:
+                suchen()
+                continue
+        except Abgelehnt:
+            time.sleep(min(3600, UPDATE_ABSTAND))
+        except Exception as e:  # darf nie dauerhaft ausfallen
+            print("Updatesuche:", repr(e), file=sys.stderr, flush=True)
+            time.sleep(min(3600, UPDATE_ABSTAND))
 
 
 # ---- Anmeldung ----
@@ -1191,6 +1286,7 @@ class Anfrage(BaseHTTPRequestHandler):
         if self.sicher():
             ssl_bestaetigen()
         return {**lesen(), "version": VERSION, "aenderungen": AENDERUNGEN, "update": bool(os.environ.get("UPDATE_MOEGLICH")), "windows": WINDOWS,
+                "update_neu": suche_info()["neu"] if os.environ.get("UPDATE_MOEGLICH") else None,
                 "speicher": speicherplatz(), "backup_an": backup_an(), "freigabe_fehler": backup_an() and bool(freigabe_info().get("fehler"))}
 
     def eingabe(self, grenze=20000):
@@ -1255,6 +1351,7 @@ class Anfrage(BaseHTTPRequestHandler):
             "/api/https": lambda: self.angemeldet() and ssl_info(self),
             "/api/export": ausfuhr_bitte,
             "/api/lieferanten": lambda: self.angemeldet() and liste_info(),
+            "/api/updates": lambda: self.angemeldet() and suche_info(),
             "/api/backups": lambda: self.angemeldet() and backup_liste(),
             "/api/backup-freigabe": lambda: self.angemeldet() and freigabe_info(),
             "/api/backup-freigabe-liste": lambda: self.angemeldet() and freigabe_arbeit(freigabe_liste),
@@ -1281,6 +1378,10 @@ class Anfrage(BaseHTTPRequestHandler):
             "/api/zaehler": lambda: self.angemeldet() and zaehler_angaben(self.eingabe()),
             "/api/update-ansehen": lambda: self.angemeldet() and update_ansehen(self.update_datei()),
             "/api/update": lambda: self.angemeldet() and update_einspielen(self.update_datei()),
+            "/api/updates": lambda: self.angemeldet() and suchen(),
+            "/api/updates-schalten": lambda: self.angemeldet() and suche_schalten(self.eingabe()),
+            "/api/updates-laden": lambda: self.angemeldet() and suche_laden(),
+            "/api/updates-einspielen": lambda: self.angemeldet() and suche_einspielen(self.eingabe()),
             "/api/lieferanten": lambda: self.angemeldet() and lieferanten_holen(),
             "/api/https": lambda: self.angemeldet() and ssl_schalten(self, self.eingabe()),
             "/api/backup-freigabe": lambda: self.angemeldet() and freigabe_arbeit(lambda d=self.eingabe(): freigabe_setzen(d)),
@@ -1344,6 +1445,8 @@ def main():
             print("HTTPS konnte nicht starten:", repr(e), file=sys.stderr, flush=True)
     print(f"zaehlwerk {VERSION} läuft auf Port {PORT}" + (f" und {SSL_PORT} (HTTPS)" if ssl_server else ""), flush=True)
     threading.Thread(target=backup_automatisch, daemon=True).start()
+    if os.environ.get("UPDATE_MOEGLICH"):
+        threading.Thread(target=suche_automatisch, daemon=True).start()
     server.serve_forever()
     if not ende["code"]:
         sperre.acquire(timeout=5)  # laufendes Speichern abwarten

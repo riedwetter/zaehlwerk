@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Anmeldung, Menü, Häuser, Zähler und Assistent. Die Auswertung selbst steht in nebenkosten.js
 const CSS2=`
-.kopf{flex-wrap:nowrap}#set{width:48px;height:48px;display:grid;place-items:center}#set svg{width:26px;height:26px;margin:0;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.kopf{flex-wrap:nowrap}#set{position:relative;width:48px;height:48px;display:grid;place-items:center}#set.neu::after{content:'';position:absolute;top:5px;right:5px;width:12px;height:12px;border-radius:50%;background:#d3222a;border:2px solid #fff}#set svg{width:26px;height:26px;margin:0;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 #hz{margin:4px 0 2px;font-size:18px;font-weight:600}#hz select{max-width:min(70vw,360px)}
 #dm{background:var(--ink);color:var(--bg);padding:8px 0;position:sticky;top:0;z-index:2}#dm .row>span{flex:1 1 220px}
 .schalter{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:600;font-size:17px;cursor:pointer}.schalter input{appearance:none;flex:none;width:52px;height:30px;margin:0;border-radius:15px;border:2px solid var(--mut);background:radial-gradient(circle at 13px 50%,var(--mut) 9px,transparent 10px);cursor:pointer}.schalter input:checked{border-color:var(--good);background:radial-gradient(circle at 35px 50%,var(--card) 9px,transparent 10px),var(--good)}.schalter input:disabled{opacity:.5}#dlg a{color:inherit;font-weight:600}.abdruck{font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
@@ -112,13 +112,15 @@ class Nebenkosten extends HTMLElement{
         const sichern=tun(m,async()=>{await aendern('zaehler',{haus:hausId,zaehler:id,...neu});box.replaceWith(ort);await neuLaden();zurueck()}),ab=()=>{box.replaceWith(ort);zurueck()};
         const box=el('div',{className:'stamm',onkeydown:e=>{if(e.target.tagName!='INPUT')return;e.stopPropagation();if(e.key=='Enter'){e.preventDefault();sichern()}else if(e.key=='Escape')ab()}},feld('Zählernummer',nr),feld('Aktueller Lieferant',lieferantFeld(z,neu.lieferant,w=>{neu.lieferant=w})),el('div',{className:'row'},knopf('Übernehmen',sichern,'voll'),knopf('Abbrechen',ab)),m);
         ort.replaceWith(box);nr.focus({preventScroll:true});nr.select()}});
-    const zeigen=()=>{$('dm').hidden=!demo;const h=haus();if(!h)return assistent();hid=h.id;if(!demo)merken.setz('haus',hid);
+    const zeigen=()=>{punkt();$('dm').hidden=!demo;const h=haus();if(!h)return assistent();hid=h.id;if(!demo)merken.setz('haus',hid);
       const mehr=daten.haeuser.length>1;$('hl').hidden=!mehr;$('hn').textContent=mehr?'':h.name;$('hw').replaceChildren(...daten.haeuser.map(x=>el('option',{value:x.id,textContent:x.name})));$('hw').value=hid;
       const v=daten.aenderungen[0];$('ver').replaceChildren(geladen&&geladen!=daten.version?knopf(`Version ${daten.version} ist installiert. Seite neu laden`,()=>location.reload()):knopf(`Version ${v.version} vom ${zeit(v.datum)}`,()=>menue('version'),''),rechte(v.datum));
       if($('assi').hidden){sicht('app');s.zeigen(h)}};
     const holen=async()=>{if(!token||schreibt||document.hidden||!$('tor').hidden)return;const n=stand;
       try{const j=await ruf('daten');if(n!=stand||schreibt)return;const erst=!daten;daten=j;geladen??=j.version;if(erst)$('assi').hidden=true;zeigen()}
       catch(x){if(token&&!daten){sicht('app');s.fehler('Die Daten sind gerade nicht erreichbar. Die Seite versucht es weiter.')}}};
+    // Punkt am Menü-Symbol, wenn es eine neue Version gibt
+    const punkt=()=>{$('set').classList.toggle('neu',!!daten?.update_neu);$('set').setAttribute('aria-label',daten?.update_neu?'Menü öffnen, Update verfügbar':'Menü öffnen')};
     const neuLaden=async()=>{stand++;const j=await ruf('daten');daten=j;zeigen()};
     // ---- Demo: eigene Daten auf dem Server, gilt nur für diesen Tab ----
     const demoSetzen=async an=>{const vorher=demo;if(an)await ruf('demo',{});demo=an;stand++;
@@ -154,8 +156,8 @@ class Nebenkosten extends HTMLElement{
         for(const[f,t]of[['auto','Wie das Gerät'],['hell','Hell'],['dunkel','Dunkel']])seg.append(knopf(t,()=>{farbe=f;merken.setz('farbe',f=='auto'?null:f);faerben();for(const b of seg.children)b.setAttribute('aria-pressed',b.dataset.f==f)},'ghost',{'aria-pressed':String(f==farbe)}));
         [...seg.children].forEach((b,i)=>b.dataset.f=['auto','hell','dunkel'][i]);
         const sch=el('div',{className:'row seg',role:'group','aria-label':'Farbschema'},...SCHEMEN.map(([k,t,h,d])=>{const b=knopf('',()=>{schema=k;merken.setz('schema',k=='klassisch'?null:k);faerben();for(const q of sch.children)q.setAttribute('aria-pressed',q==b)},'ghost farbe',{'aria-pressed':String(k==schema)});b.append(el('i',{style:`background:linear-gradient(90deg,${h} 50%,${d} 50%)`,'aria-hidden':'true'}),t);return b}));
-        return[eintrag('Häuser und Zähler','haeuser',mz(daten.haeuser.length,'Haus','Häuser')),eintrag('Einstellungen','einstellungen',demo?'Demo läuft':daten.freigabe_fehler?'Backup prüfen':''),el('h3',{textContent:'Darstellung'}),seg,el('h3',{textContent:'Farbschema'}),sch,el('p',{className:'mut',style:'margin-top:10px',textContent:'Gilt für dieses Gerät, hell und dunkel.'}),el('h3'),knopf('Abmelden',abmelden)]}],
-      einstellungen:['Einstellungen',()=>[eintrag('Export und Import','daten'),eintrag('Backup','backup',!daten.backup_an?'aus':daten.freigabe_fehler?'Freigabe prüfen':'automatisch'),eintrag('Lieferantenliste','lieferanten'),eintrag('Demo-Modus','demo',demo?'läuft':''),...(daten.windows?[]:[eintrag('Verschlüsselung (HTTPS)','https',location.protocol=='https:'?'an':'')]),eintrag('Passwort ändern','passwort'),eintrag('Version','version',daten.version),...platz(daten.speicher)]],
+        return[eintrag('Häuser und Zähler','haeuser',mz(daten.haeuser.length,'Haus','Häuser')),eintrag('Einstellungen','einstellungen',demo?'Demo läuft':daten.freigabe_fehler?'Backup prüfen':daten.update_neu?'Update verfügbar':''),el('h3',{textContent:'Darstellung'}),seg,el('h3',{textContent:'Farbschema'}),sch,el('p',{className:'mut',style:'margin-top:10px',textContent:'Gilt für dieses Gerät, hell und dunkel.'}),el('h3'),knopf('Abmelden',abmelden)]}],
+      einstellungen:['Einstellungen',()=>[eintrag('Export und Import','daten'),eintrag('Backup','backup',!daten.backup_an?'aus':daten.freigabe_fehler?'Freigabe prüfen':'automatisch'),eintrag('Lieferantenliste','lieferanten'),eintrag('Demo-Modus','demo',demo?'läuft':''),...(daten.windows?[]:[eintrag('Verschlüsselung (HTTPS)','https',location.protocol=='https:'?'an':'')]),eintrag('Passwort ändern','passwort'),eintrag('Version','version',daten.update_neu?`Update auf ${daten.update_neu}`:daten.version),...platz(daten.speicher)]],
       haeuser:['Häuser und Zähler',()=>{const m=meldung();return[...daten.haeuser.map(h=>{const box=el('div',{className:'haus'}),normal=()=>box.replaceChildren(el('b',{textContent:h.name}),el('div',{className:'mut',textContent:ablesungen(h.jahre)}),el('ul',{className:'zl','aria-label':'Zähler von '+h.name},...h.zaehler.map(z=>el('li',{},el('span',{textContent:z.name}),el('small',{textContent:z.art=='summe'?'berechnet':[z.nummer&&'Nr. '+z.nummer,z.einheit].filter(Boolean).join(', ')})))),
           el('div',{className:'row'},knopf('Zähler bearbeiten',()=>{zid=h.id;menue('zaehler')},'ghost',{'aria-label':`Zähler von ${h.name} bearbeiten`}),h.id==hid?null:knopf('Anzeigen',()=>{hid=h.id;zeigen();$('dlg').close()}),knopf('Umbenennen',()=>{const i=el('input',{value:h.name,maxLength:40,required:true});
             box.replaceChildren(el('form',{onsubmit:e=>{e.preventDefault();tun(m,async()=>{await aendern('haus',{haus:h.id,name:i.value});await neuLaden();menue('haeuser')})()}},feld('Name',i),el('div',{className:'row'},el('button',{className:'voll',textContent:'Speichern'}),knopf('Abbrechen',normal))));i.select()}),
@@ -230,17 +232,28 @@ class Nebenkosten extends HTMLElement{
       return[el('h3',{textContent:'Kopie auf eine Netzwerkfreigabe (SMB)'}),el('p',{className:'mut',textContent:`zaehlwerk kopiert jedes neue Backup zusätzlich auf dein NAS oder einen anderen PC. Auch dort bleiben die neuesten 5. Das Passwort wird verschlüsselt gespeichert. Der Schlüssel dazu liegt aber ebenfalls ${daten.windows?'auf diesem PC':'im Container'}, nimm deshalb am besten einen eigenen Benutzer, der nur diesen Ordner beschreiben darf.`}),ort,m]};
 
     // ---- Update: Datei hochladen, dann warten, bis die neue Version antwortet ----
-    const updateTeil=()=>{const m=meldung(),frage=el('div'),i=el('input',{type:'file',accept:'.zip,application/zip',hidden:true,onchange:async()=>{const f=i.files[0];i.value='';if(!f)return;frage.replaceChildren();m.sag('Update wird geprüft …');wahl.disabled=true;let neu;
-        try{neu=await ruf('update-ansehen',f.slice(0,f.size,'application/zip'));m.sag('')}catch(x){m.sag(x.message,1);return}finally{wahl.disabled=false}
-        const start=knopf('Update einspielen',async()=>{start.disabled=ab.disabled=true;m.sag('Update wird eingespielt …');
-          try{const vorher=await(await fetch('api/version',{cache:'no-store'})).json(),{version}=await ruf('update',f.slice(0,f.size,'application/zip'));frage.replaceChildren();wahl.disabled=true;m.sag(`Version ${version} wird gestartet. Bitte die Seite offen lassen.`);
+    const updateTeil=()=>{const m=meldung(),frage=el('div'),wann=t=>new Date(t*1e3).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})+' Uhr';
+      const sperren=x=>{wahl.disabled=such.disabled=x};
+      // Neuerungen zeigen und erst nach dem Klick einspielen. los() schickt das Update ab
+      const anbieten=(neu,los,ab)=>{
+        const start=knopf('Update einspielen',async()=>{start.disabled=true;if(ab)ab.disabled=true;sperren(true);m.sag('Update wird eingespielt …');
+          try{const vorher=await(await fetch('api/version',{cache:'no-store'})).json(),{version}=await los();frage.replaceChildren();m.sag(`Version ${version} wird gestartet. Bitte die Seite offen lassen.`);
             for(let n=0;n<60;n++){await new Promise(r=>setTimeout(r,1500));let v;try{v=await(await fetch('api/version',{cache:'no-store',signal:AbortSignal.timeout(3000)})).json()}catch{continue}
               if(v.version==version){location.reload();return}
-              if(v.lauf!=vorher.lauf){wahl.disabled=false;m.sag(`Version ${version} ist nicht gestartet. Version ${v.version} läuft weiter, deine Daten sind unverändert.`,1);return}}
-            wahl.disabled=false;m.sag('Die Seite antwortet noch nicht. Bitte in einer Minute neu laden.',1)}
-          catch(x){start.disabled=ab.disabled=false;m.sag(x.message,1)}},'voll'),ab=knopf('Abbrechen',()=>{frage.replaceChildren();m.sag('')});
-        frage.replaceChildren(el('div',{className:'frage'},el('p',{},el('b',{textContent:`Update von ${neu.jetzt} auf ${neu.version}`})),el('div',{className:'neues',tabIndex:0,role:'region','aria-label':'Neuerungen'},...versionen(neu.aenderungen)),el('p',{textContent:`Jetzt einspielen? Deine Daten werden vorher gesichert. Die Seite ist kurz nicht erreichbar. Startet die neue Version nicht, läuft die alte weiter.`}),el('div',{className:'row'},start,ab)))}}),wahl=knopf('Update-Datei auswählen',()=>i.click());
-      return el('div',{},el('p',{className:'mut',textContent:'Spiele nur Update-Dateien aus einer Quelle ein, der du vertraust.'}),wahl,i,frage,m)};
+              if(v.lauf!=vorher.lauf){sperren(false);m.sag(`Version ${version} ist nicht gestartet. Version ${v.version} läuft weiter, deine Daten sind unverändert.`,1);return}}
+            sperren(false);m.sag('Die Seite antwortet noch nicht. Bitte in einer Minute neu laden.',1)}
+          catch(x){start.disabled=false;if(ab)ab.disabled=false;sperren(false);m.sag(x.message,1)}},'voll');
+        frage.replaceChildren(el('div',{className:'frage'},el('p',{},el('b',{textContent:`Update von ${neu.jetzt} auf ${neu.version}`})),el('div',{className:'neues',tabIndex:0,role:'region','aria-label':'Neuerungen'},...versionen(neu.aenderungen)),el('p',{textContent:`Deine Daten werden vorher gesichert. Die Seite ist kurz nicht erreichbar. Startet die neue Version nicht, läuft die alte weiter.`}),el('div',{className:'row'},start,ab)))};
+      const sch=el('input',{type:'checkbox',role:'switch',disabled:true}),stand=el('p',{className:'mut'});
+      const zeig=async j=>{sch.checked=j.an;sch.disabled=false;stand.textContent=j.zeit?`Zuletzt gesucht: ${wann(j.zeit)}`:'Noch nicht gesucht.';if(daten.update_neu!=j.neu){daten.update_neu=j.neu;punkt()}
+        if(!j.neu)return frage.replaceChildren();m.sag(`Version ${j.neu} wird geladen …`);sperren(true);
+        try{const neu=await ruf('updates-laden',{});anbieten(neu,()=>ruf('updates-einspielen',{version:neu.version}));m.sag('')}finally{sperren(false)}};
+      const such=knopf('Nach Updates suchen',async()=>{frage.replaceChildren();sperren(true);m.sag('Suche auf GitHub …');try{const j=await ruf('updates',{});await zeig(j);if(!j.neu)m.sag(`Version ${daten.version} ist die neueste.`)}catch(x){m.sag(x.message,1)}finally{sperren(false)}},'voll');
+      sch.onchange=async()=>{const an=sch.checked;sch.disabled=true;m.sag('');try{await ruf('updates-schalten',{an})}catch(x){sch.checked=!an;m.sag(x.message,1)}finally{sch.disabled=false}};
+      const i=el('input',{type:'file',accept:'.zip,application/zip',hidden:true,onchange:async()=>{const f=i.files[0];i.value='';if(!f)return;frage.replaceChildren();m.sag('Update wird geprüft …');sperren(true);
+        try{const neu=await ruf('update-ansehen',f.slice(0,f.size,'application/zip'));m.sag('');anbieten(neu,()=>ruf('update',f.slice(0,f.size,'application/zip')),knopf('Abbrechen',()=>{frage.replaceChildren();m.sag('')}))}catch(x){m.sag(x.message,1)}finally{sperren(false)}}}),wahl=knopf('Update-Datei auswählen',()=>i.click(),'ghost');
+      tun(m,async()=>zeig(await ruf('updates')))();
+      return el('div',{},frage,m,el('div',{className:'row'},such,wahl),i,stand,el('label',{className:'schalter'},sch,'Täglich nach Updates suchen'),el('p',{className:'mut',textContent:'zaehlwerk fragt dafür bei GitHub nach. GitHub sieht dabei deine Internetadresse, aber keine deiner Daten. Eingespielt wird nur, wenn du es bestätigst. Ohne Internet geht es mit einer Update-Datei. Nimm nur Dateien aus einer Quelle, der du vertraust.'}))};
 
     // ---- Zähler bearbeiten: schreibt direkt in die Liste L ----
     const zaehlerListe=(ort,L,benutzt)=>{const offen=new Set;

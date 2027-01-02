@@ -11,7 +11,7 @@ Wertet Strom, Gas, Wasser, Heizung und Solar im eigenen Haus aus. Du trägst nur
 - Jahresvergleich mit Diagrammen und CSV-Export
 - Suche nach Strom- und Gaslieferanten, Liste der Bundesnetzagentur
 - tägliches Backup, auf Wunsch auch auf eine SMB-Freigabe
-- HTTPS per Schalter, Updates per Datei mit automatischer Rückkehr zur alten Version
+- HTTPS per Schalter, Updates per Knopf mit automatischer Rückkehr zur alten Version
 - Demo-Modus mit erfundenen Zahlen
 
 Die Oberfläche gibt es bisher nur auf Deutsch.
@@ -34,7 +34,7 @@ Das [Skript](lxc/installieren.sh) lädt die neueste Vorlage, prüft sie, legt de
 
 Der Container holt sich seine Adresse immer per DHCP. Alles Weitere steht in der [Anleitung](docs/anleitung.md).
 
-**Update:** Lade `zaehlwerk-update-….zip` aus den Releases herunter und spiel die Datei unter **Einstellungen → Version** ein. Die Änderungen stehen im [CHANGELOG](CHANGELOG.md).
+**Update:** zaehlwerk sucht täglich nach neuen Versionen, das lässt sich abschalten. Du spielst sie unter **Einstellungen → Version** mit einem Knopf ein. Ohne Internet geht es mit `zaehlwerk-update-….zip` aus den Releases. Die Änderungen stehen im [CHANGELOG](CHANGELOG.md).
 
 zaehlwerk ist für das Heimnetz gedacht. Mach es nicht direkt aus dem Internet erreichbar.
 

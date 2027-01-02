@@ -2,6 +2,12 @@
 
 Erzeugt aus `app/aenderungen.json`, Zeiten in Europe/Berlin.
 
+## 2.9.5 (2027-01-02 10:22)
+
+- Sucht einmal am Tag auf GitHub nach einer neuen Version, abschaltbar unter Einstellungen → Version
+- Gefundene Updates mit einem Knopf einspielen, die Neuerungen stehen direkt darüber
+- Ein Punkt am Menü-Symbol zeigt ein verfügbares Update an
+
 ## 2.9.4 (2027-01-01 16:53)
 
 - Neutrale Bezeichnung „Strom Rest“ beim Einlesen von Dateien aus Version 1.x
