@@ -52,7 +52,7 @@ lxc/bauen.sh                                          # LXC-Vorlage bauen, brauc
 
 Jede Änderung bekommt oben in `app/aenderungen.json` eine eigene Versionsnummer mit Datum und Uhrzeit. `app/start.py` wird von Updates nicht ersetzt, Änderungen daran brauchen eine neue Vorlage.
 
-Getestet wurde bisher in Testcontainern, noch nicht auf einem echten Proxmox-Server. Rückmeldungen dazu sind willkommen.
+zaehlwerk wurde erfolgreich auf einem echten Proxmox-Server getestet. Jede neue Vorlage wird vor der Veröffentlichung zusätzlich in einem Testcontainer gestartet. Rückmeldungen sind willkommen.
 
 ## Mit KI entwickelt
 
