@@ -9,6 +9,7 @@ Wertet Strom, Gas, Wasser, Heizung und Solar im eigenen Haus aus. Du trägst nur
 - mehrere Häuser mit frei wählbaren Zählern, auch berechnete Werte
 - Zählerwechsel, vergessene Monate und Hinweise auf Tippfehler
 - Jahresvergleich mit Diagrammen und CSV-Export
+- PDF-Bericht für frei wählbare Zähler und Zeiträume
 - Suche nach Strom- und Gaslieferanten, Liste der Bundesnetzagentur
 - tägliches Backup, auf Wunsch auch auf eine SMB-Freigabe
 - HTTPS per Schalter, Updates per Knopf mit automatischer Rückkehr zur alten Version

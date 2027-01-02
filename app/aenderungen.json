@@ -1,5 +1,14 @@
 [
  {
+  "version": "2.9.6",
+  "datum": "2027-01-02T10:43",
+  "punkte": [
+   "PDF-Bericht mit Kennzahlen, Diagrammen und Tabellen, Knopf „PDF-Bericht“ bei der Auswertung",
+   "Zähler und Zeitraum für den Bericht frei wählbar, mit Vergleich zum Vorjahr",
+   "Der Bericht entsteht auf deinem Gerät, ohne Internet"
+  ]
+ },
+ {
   "version": "2.9.5",
   "datum": "2027-01-02T10:22",
   "punkte": [

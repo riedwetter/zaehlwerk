@@ -60,7 +60,7 @@ const HTML=`<div id="w"><div id="dm" role="status" hidden><div class="in row"><s
 </div></div>
 
 <div id="stats" hidden>
-<section class="in"><div class="row"><h2 id="ovh"></h2><span class="sp"></span><label class="row">Jahr <select id="yr"></select></label></div>
+<section class="in"><div class="row"><h2 id="ovh"></h2><span class="sp"></span><label class="row">Jahr <select id="yr"></select></label><button type="button" class="ghost" id="pdf">PDF-Bericht</button></div>
 <div id="ov"><div id="kp"></div><div><h3 id="c1h"></h3><div class="leg" id="leg"></div><svg id="c1" role="img"></svg><h3 id="c2h"></h3><svg id="c2" role="img"></svg></div></div></section>
 
 <section class="in"><div class="row"><h2 id="th"></h2><span class="sp"></span><div class="row tabs"><button class="ghost" id="tv">Verbrauch</button><button class="ghost" id="tz">Zählerstände</button></div></div>
@@ -197,7 +197,7 @@ $('tv').onclick=()=>{mode='v';tab1()};$('tz').onclick=()=>{mode='z';tab1()};$('t
 for(const s of[$('c1'),$('c2')]){s.onpointermove=s.onpointerdown=e=>{const t=e.target.dataset?.t,T=$('tip');T.hidden=!t;if(t){T.textContent=t;T.style.left=Math.min(e.clientX+14,innerWidth-T.offsetWidth-8)+'px';T.style.top=Math.max(8,e.clientY-T.offsetHeight-12)+'px'}};s.onpointerleave=()=>$('tip').hidden=true}
 ro=new ResizeObserver(()=>{if(!$('stats').hidden)charts()});ro.observe($('ov'));
 const snap=()=>{};
-$('csv').hidden=false;$('csv').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.href=u;a.download=`zaehlerstaende-${(haus.name||'haus').toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-')}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(u),9e3)};
+$('pdf').onclick=()=>api.bericht();$('csv').hidden=false;$('csv').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));a.href=u;a.download=`zaehlerstaende-${(haus.name||'haus').toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-')}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(u),9e3)};
 function daten(y){ready=true;if(busy)return;const same=JSON.stringify(y)==JSON.stringify(years);if(same&&cur!=null)return;years=y;D=build(years);
   if(cur==null)cur=nextDue();
   if(!dirty){const m=$('st').textContent,u=$('undo').hidden,a=root.activeElement?.id;load(cur);form();$('st').textContent=m;$('undo').hidden=u;if(a?.match(/^[ian]-/))$(a)?.focus({preventScroll:true})}else{for(const z of Z)patch(z);bar()}
@@ -213,5 +213,7 @@ function zeigen(h){
   else{const neu=JSON.stringify(h.zaehler)!=JSON.stringify(haus.zaehler);haus=h;
     if(neu){zaehlen(h.zaehler);F={...blank(),...F};D=build(years);const m=$('st').textContent;form();$('st').textContent=m;stats()}
     daten(h.jahre)}}
-return{zeigen,leeren(){for(const k in entwurf)delete entwurf[k];haus={};cur=null;dirty=false},fehler(t){$('sub').textContent=t}};
+// Für den PDF-Bericht: dieselben Verbräuche wie in der Auswertung
+const werte=()=>({haus:haus.name,V,D,jahr:yr});
+return{zeigen,werte,leeren(){for(const k in entwurf)delete entwurf[k];haus={};cur=null;dirty=false},fehler(t){$('sub').textContent=t}};
 }

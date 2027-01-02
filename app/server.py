@@ -92,6 +92,7 @@ VERSUCHE, SPERRZEIT = 5, 60
 SEITEN = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/nebenkosten.js": ("nebenkosten.js", "text/javascript; charset=utf-8"),
+    "/bericht.js": ("bericht.js", "text/javascript; charset=utf-8"),
     "/verwaltung.js": ("verwaltung.js", "text/javascript; charset=utf-8"),
     "/LICENSE": ("LICENSE", "text/plain; charset=utf-8"),
 }

@@ -9,7 +9,7 @@ const CSS2=`
 .fuss{padding-top:0;padding-bottom:32px}.fuss button{background:none;border:0;padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .rechte{display:block;margin-top:6px;font-size:14px}.rechte a{color:inherit}.kiste .rechte{margin-top:18px;color:var(--mut)}
 .platz{height:12px;border-radius:6px;border:1.5px solid var(--mut);overflow:hidden;margin:0 0 6px}.platz i{display:block;height:100%;background:var(--mut)}.platz.knapp i{background:var(--bad)}
-.voll{background:var(--ink);color:var(--bg);border:0;font-weight:700;padding:0 20px}.voll:disabled{opacity:.5}.weg{color:var(--bad)}
+.vb{width:34px}#di .row select{margin-bottom:8px}.voll{background:var(--ink);color:var(--bg);border:0;font-weight:700;padding:0 20px}.voll:disabled{opacity:.5}.weg{color:var(--bad)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .farbe{display:flex;align-items:center;gap:8px}.farbe i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--mut)}
 .lief{position:relative;display:block}.lief ul{list-style:none;margin:4px 0 0;padding:4px;max-height:264px;overflow-y:auto;border:1.5px solid var(--mut);border-radius:6px;background:var(--card);font-weight:400}.lief li{padding:9px 8px;border-radius:4px;cursor:pointer;font-size:16px;line-height:1.3;overflow-wrap:anywhere}.lief li small{display:block;font-size:14px;color:var(--mut)}.lief li[aria-selected=true],.lief li[role=option]:hover{background:var(--sel)}.lief li.hin{color:var(--mut);font-size:14px;cursor:default}
@@ -105,7 +105,8 @@ class Nebenkosten extends HTMLElement{
       if(j.code=='https')location.reload();else if(j.code=='anmelden'){token=null;merken.setz('token',null);torZeigen()}else if(j.code=='wechsel')torZeigen(true);
       throw Error(j.fehler||'Das hat nicht geklappt.')};
     const aendern=async(pfad,inhalt)=>{schreibt++;stand++;try{return await ruf(pfad,inhalt)}finally{schreibt--}};
-    const s=seite(r,{setzen:(haus,jahr,monat,werte)=>aendern('setzen',{haus,jahr,monat,werte}),
+    const s=seite(r,{bericht:()=>menue('bericht'),
+      setzen:(haus,jahr,monat,werte)=>aendern('setzen',{haus,jahr,monat,werte}),
       // Stift auf der Karte: Zählernummer und Lieferant an Ort und Stelle ändern
       stift:(hausId,id,ort)=>{const z=haus().zaehler.find(q=>q.id==id),neu={nummer:z.nummer||'',lieferant:z.lieferant||''},m=meldung(),nr=el('input',{value:neu.nummer,maxLength:100,autocomplete:'off',spellcheck:false,oninput:()=>{neu.nummer=nr.value}});
         const zurueck=()=>r.querySelector(`[data-stift="${id}"]`)?.focus({preventScroll:true});
@@ -170,6 +171,19 @@ class Nebenkosten extends HTMLElement{
           knopf('Zähler hinzufügen',()=>{const z={id:neueId(),name:'',einheit:'kWh',art:'stand',ziel:-1};L.push(z);zeichnen(z.id)}),knopf('Berechneten Wert hinzufügen',()=>{const z={id:neueId(),name:'',einheit:L.find(z=>z.art!='summe')?.einheit||'m³',art:'summe',ziel:-1,plus:[],minus:[]};L.push(z);zeichnen(z.id)})),
           frage,el('div',{className:'row',style:'margin-top:16px'},knopf('Speichern',()=>{const weg=h.zaehler.filter(z=>benutzt.has(z.id)&&!L.some(n=>n.id==z.id));if(!weg.length)return sichern();
             frage.replaceChildren(el('div',{className:'frage'},el('p',{textContent:`Alle Werte von ${weg.map(z=>`„${z.name}“`).join(', ')} werden gelöscht.${demo?'':' Der alte Stand wird vorher auf dem Server gesichert.'}`}),el('div',{className:'row'},knopf('Werte löschen und speichern',sichern,'voll'),knopf('Abbrechen',()=>menue('zaehler')))))},'voll')),m]}],
+      bericht:['PDF-Bericht',()=>{const{haus:name,V,D,jahr}=s.werte(),m=meldung(),alle=[...new Set([...D.I,...V.flatMap(v=>[...D.C[v.k].keys()])])].sort((a,b)=>a-b);
+        // Zeiträume beginnen mit dem ersten Verbrauch, davor gibt es nur einen Anfangsstand
+        const voll=V.flatMap(v=>[...D.C[v.k].keys()]).sort((a,b)=>a-b);if(!voll.length)return el('p',{textContent:'Für einen Bericht braucht es mindestens zwei Ablesungen.'});
+        const a=voll[0],b=alle[alle.length-1],MO=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],J=[];for(let y=Math.floor(b/12);y>=Math.floor(a/12);y--)J.push(y);
+        const spanne=w=>w=='alles'?[a,b]:w=='zwoelf'?[Math.max(a,b-11),b]:[+w*12,+w*12+11],monat=(wert,name)=>{const mo=wahlfeld(MO.map((t,i)=>[i,t]),wert%12,()=>eigen(),{'aria-label':name+', Monat'}),ja=wahlfeld(J.map(y=>[y,y]),Math.floor(wert/12),()=>eigen(),{'aria-label':name+', Jahr'});return{ort:el('div',{className:'row',role:'group','aria-label':name},el('span',{className:'vb',textContent:name}),mo,ja),get i(){return+ja.value*12+ +mo.value},set i(i){mo.value=i%12;ja.value=Math.floor(i/12)}}};
+        const start=J.includes(jahr)?String(jahr):'zwoelf',von=monat(spanne(start)[0],'Von'),bis=monat(spanne(start)[1],'Bis'),eigen=()=>{m.sag('');zr.value='eigen'};
+        const zr=wahlfeld([['zwoelf','Letzte zwölf Monate'],...J.map(y=>[String(y),'Jahr '+y]),['alles','Alle Werte'],['eigen','Eigener Zeitraum']],start,w=>{m.sag('');if(w!='eigen')[von.i,bis.i]=spanne(w)});
+        const K=V.map(v=>el('input',{type:'checkbox',checked:true,value:v.k})),setz=w=>()=>{for(const k of K)k.checked=w};
+        return[el('p',{className:'mut',textContent:`Auswertung für „${name}“ mit Diagrammen, Tabellen und Vergleich zum Vorjahr.`}),feld('Zeitraum',zr),von.ort,bis.ort,
+          el('h3',{textContent:'Zähler'}),...V.map((v,i)=>el('label',{className:'wahl'},K[i],el('span',{textContent:v.n}))),el('div',{className:'row'},knopf('Alle',setz(true)),knopf('Keine',setz(false))),
+          el('div',{className:'row',style:'margin-top:22px'},knopf('PDF erstellen',tun(m,async()=>{const w=V.filter((v,i)=>K[i].checked);if(!w.length)throw Error('Bitte mindestens einen Zähler auswählen.');if(von.i>bis.i)throw Error('Der Anfang liegt nach dem Ende.');
+            const t=i=>Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0'),u=URL.createObjectURL(new Blob([bericht({haus:name,V:w,D,von:von.i,bis:bis.i,schema,demo})],{type:'application/pdf'}));
+            el('a',{href:u,download:`zaehlwerk-${name.toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-')}-${t(von.i)}-bis-${t(bis.i)}.pdf`}).click();setTimeout(()=>URL.revokeObjectURL(u),9e3);return'Bericht erstellt. Er liegt bei deinen Downloads.'}),'voll')),m]}],
       daten:['Export und Import',()=>{if(demo)return el('p',{textContent:'In der Demo gibt es keinen Export und Import. Beende zuerst die Demo.'});const m=meldung(),frage=el('div'),laden=id=>tun(m,async()=>{const j=await ruf('export'+(id?'?haus='+id:'')),u=URL.createObjectURL(new Blob([JSON.stringify(j,null,1)],{type:'application/json'})),a=el('a',{href:u,download:`zaehlwerk-${id?haus().name.toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-')+'-':''}${j.erstellt.slice(0,10)}.json`});a.click();setTimeout(()=>URL.revokeObjectURL(u),9e3);return'Export erstellt.'});
         const wahl=dateiWahl(f=>{wahl.value&&tun(m,async()=>{frage.replaceChildren();const d=await dateiLesen(f);wahl.value='';let modus='dazu';const name=d.alt?el('input',{value:'Mein Haus',maxLength:40,required:true}):null;
           const art=(w,t)=>el('label',{className:'wahl'},el('input',{type:'radio',name:'modus',checked:w==modus,onchange:()=>{modus=w}}),t);

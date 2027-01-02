@@ -1,11 +1,11 @@
 # zaehlwerk: Installation und Dokumentation
 
-zaehlwerk wertet Strom, Gas, Wasser, Heizung und Solar aus. Du trägst nur die Zählerstände vom Monatsletzten ein, den Verbrauch und die Vergleiche rechnet das Programm. Es läuft als eigener LXC-Container in Proxmox und wird im Browser bedient. Diese Anleitung gilt für Version 2.9.5.
+zaehlwerk wertet Strom, Gas, Wasser, Heizung und Solar aus. Du trägst nur die Zählerstände vom Monatsletzten ein, den Verbrauch und die Vergleiche rechnet das Programm. Es läuft als eigener LXC-Container in Proxmox und wird im Browser bedient. Diese Anleitung gilt für Version 2.9.6.
 
 ## Was du brauchst
 
 - **Proxmox VE 9**, oder Proxmox VE 8 mit dem Paket `pve-container` ab Version 5.3.1. Ältere Stände starten Debian 13 nicht.
-- **Die Vorlage** `zaehlwerk-debian-13_2.9.5_amd64.tar.zst` (74 MB) aus den Releases dieses Projekts
+- **Die Vorlage** `zaehlwerk-debian-13_2.9.6_amd64.tar.zst` (74 MB) aus den Releases dieses Projekts
 - **Platz im Server:** 4 GB Festplatte, 1 Prozessorkern und 512 MB Arbeitsspeicher.
 - **Einen Router, der Adressen per DHCP vergibt.** Das ist bei Heimroutern der Normalfall.
 
@@ -101,6 +101,14 @@ Unter dem Formular steht jedes Jahr im Vergleich zum Vorjahr. Grün bedeutet bes
 - **Tabellen:** Du siehst Verbrauch oder Zählerstände für jeden Monat und darunter alle Jahre.
 - **Als CSV sichern:** Lädt die Werte für Excel herunter.
 
+### PDF-Bericht erstellen
+
+1. Klick bei der Auswertung auf **PDF-Bericht**.
+2. Wähle den Zeitraum: ein Jahr, die letzten zwölf Monate, alle Werte oder einen eigenen Zeitraum mit **Von** und **Bis**.
+3. Lass nur die Zähler angehakt, die du brauchst, und klick auf **PDF erstellen**.
+
+Der Bericht beginnt mit einem Überblick. Danach hat jeder Zähler eine eigene Seite mit Kennzahlen, Diagramm und Tabelle. Bis zwölf Monate siehst du den Vergleich zum Vorjahr, bei längeren Zeiträumen die Jahre nebeneinander. Die Farben richten sich nach deinem Farbschema.
+
 ## Häuser und Zähler verwalten
 
 Alles dazu steht im Menü oben rechts unter **Häuser und Zähler**. Dort siehst du jedes Haus mit seinen Zählern.
@@ -145,7 +153,7 @@ zaehlwerk sucht einmal am Tag auf GitHub nach einer neuen Version. Gibt es eine,
 
 Ohne dein Zutun wird nichts eingespielt. Mit dem Schalter „Täglich nach Updates suchen“ schaltest du die Suche ab.
 
-**Ohne Internet** oder vor Version 2.9.5 nimmst du die Update-Datei, zum Beispiel `zaehlwerk-update-2.9.5.zip`. Klick auf **Update-Datei auswählen** und wähle die ZIP-Datei, ohne sie zu entpacken.
+**Ohne Internet** oder vor Version 2.9.5 nimmst du die Update-Datei, zum Beispiel `zaehlwerk-update-2.9.6.zip`. Klick auf **Update-Datei auswählen** und wähle die ZIP-Datei, ohne sie zu entpacken.
 
 Deine Daten werden vorher gesichert. Startet die neue Version nicht, läuft automatisch die alte weiter. Spiel nur Dateien ein, deren Herkunft du kennst, denn das Programm prüft nur, ob sie vollständig sind.
 

@@ -7,7 +7,7 @@ from gemeinsam import ORDNER, updates_bauen
 
 updates_bauen(ORDNER)
 hier = Path(__file__).parent
-namen = ['haeuser', 'updates', 'demo_modus', 'https_schalter', 'backup', 'installation', 'updatesuche']
+namen = ['haeuser', 'updates', 'demo_modus', 'https_schalter', 'backup', 'installation', 'updatesuche', 'bericht']
 laeufe = {n: subprocess.Popen([sys.executable, '-B', str(hier / f'{n}.py')], env={**os.environ, 'UPDATES': ORDNER},
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for n in namen}
 schlecht = 0

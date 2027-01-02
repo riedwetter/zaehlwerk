@@ -2,6 +2,12 @@
 
 Erzeugt aus `app/aenderungen.json`, Zeiten in Europe/Berlin.
 
+## 2.9.6 (2027-01-02 10:43)
+
+- PDF-Bericht mit Kennzahlen, Diagrammen und Tabellen, Knopf „PDF-Bericht“ bei der Auswertung
+- Zähler und Zeitraum für den Bericht frei wählbar, mit Vergleich zum Vorjahr
+- Der Bericht entsteht auf deinem Gerät, ohne Internet
+
 ## 2.9.5 (2027-01-02 10:22)
 
 - Sucht einmal am Tag auf GitHub nach einer neuen Version, abschaltbar unter Einstellungen → Version
